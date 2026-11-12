@@ -21,9 +21,9 @@ const DSH_PEERS = [
 	"@deepseek-ai/dsh-tools"
 ];
 
-// The 0.2.1 release candidates this fork claims on top of the upstream 0.2.0
+// The release candidates this fork claims on top of the upstream 0.2.0
 // base. A new harness version needs a new entry here, on purpose.
-const CLAIMED = ["0.2.1-rc.1", "0.2.1-rc.2", "0.2.1-rc.3", "0.2.1-rc.4", "0.2.1-rc.5"];
+const CLAIMED = ["0.2.1-rc.1", "0.2.1-rc.2", "0.2.1-rc.3", "0.2.1-rc.4", "0.2.1-rc.5", "0.2.2-rc.2"];
 
 test("every dsh peer names the versions the fork claims", () => {
 	const peers = manifest.peerDependencies ?? {};
@@ -45,7 +45,7 @@ test("every dsh peer names the versions the fork claims", () => {
 
 test("the fork version moved past the upstream base", () => {
 	assert.equal(manifest.name, "@ducvu/dsh-tool-codegraph");
-	assert.equal(manifest.version, "1.0.7");
+	assert.equal(manifest.version, "1.0.8");
 });
 
 test("the shell call uses the 0.2.1 API", () => {

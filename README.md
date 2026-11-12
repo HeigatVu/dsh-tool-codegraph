@@ -12,7 +12,7 @@ the local `codegraph` CLI (https://github.com/colbymchenry/codegraph) through
 - The npm plugin pins `peerDependencies` to `@deepseek-ai/* ^0.1.1-rc.1`, which
   dsh skips at boot unless an exact-version exemption is granted. This fork
   declares the dsh-automation-style peer lists by exact prerelease, through
-  `0.2.1-rc.5`, so no exemption is needed.
+  `0.2.2-rc.2`, so no exemption is needed.
 - Since dsh 0.2.1 the shell service exposes `resolve()` and `execute()` and no
   longer `run()`; this fork calls the current API, so a boot on a 0.2.0
   harness is not supported.
@@ -34,6 +34,21 @@ the local `codegraph` CLI (https://github.com/colbymchenry/codegraph) through
 `@ducvu/dsh-tool-codegraph` in `dsh.profile.bundles`. Edits to `lib/*.js` take
 effect after `systemctl --user restart deepseek-harness` — no `pnpm install`
 needed (the link is a live symlink).
+
+## Claiming a new dsh version
+
+A harness version that no peer range names makes dsh skip this bundle at boot.
+Claim the running version in one step:
+
+```sh
+node scripts/claim-dsh.mjs              # reads `dsh --version`
+node scripts/claim-dsh.mjs 0.2.3-rc.1   # or name it explicitly
+```
+
+The script appends the version to every dsh peer range, to the `CLAIMED` list
+in `tests/peers.test.mjs`, and to this README, bumps the patch version, and
+runs the peers test. It is idempotent. Restart the harness afterwards so the
+bundle is composed again.
 
 ## Config (entry `tool-codegraph` in cordis.patch.yml)
 
