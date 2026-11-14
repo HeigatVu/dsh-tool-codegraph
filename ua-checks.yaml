@@ -32,7 +32,7 @@ spec:
     lint:
       description: Syntax of every JavaScript file this fork ships, with nothing suppressed.
       command: bash
-      args: [-c, 'node --check lib/index.js && node --check lib/invariant.js && node --check scripts/claim-dsh.mjs && node --check tests/peers.test.mjs']
+      args: [-c, 'node --check lib/index.js && node --check lib/invariant.js && node --check tests/peers.test.mjs']
       timeoutSeconds: 300
 
     pr_open:

@@ -1,6 +1,6 @@
 // Guards the two ways this fork silently stops loading on a newer harness:
-// a peer range that does not name the running prerelease, and a shell call
-// written against the pre-0.2.1 API.
+// an engines.dsh range that does not cover the running prerelease, and a shell
+// call written against the pre-0.2.1 API.
 //
 // Run: node --test tests/peers.test.mjs
 import assert from "node:assert/strict";
@@ -13,39 +13,34 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (name) => readFileSync(join(root, name), "utf8");
 const manifest = JSON.parse(read("package.json"));
 
-const DSH_PEERS = [
-	"@deepseek-ai/dsh-agent",
-	"@deepseek-ai/dsh-invariants",
-	"@deepseek-ai/dsh-shell",
-	"@deepseek-ai/dsh-system-prompt",
-	"@deepseek-ai/dsh-tools"
-];
+// The whole compatibility contract. A plugin that declares engines.dsh is
+// judged by that range alone; its peerDependencies are ignored
+// (evaluatePluginCompatibility in @deepseek-ai/dsh-app-boot). dsh matches
+// ranges with includePrerelease: true, so this one range admits every 0.2.x
+// release and prerelease without a per-release edit. 0.3.0 is semver-breaking
+// for the plugin API and is excluded on purpose.
+const DSH_RANGE = ">=0.2.1-rc.1 <0.3.0-0";
 
-// The release candidates this fork claims on top of the upstream 0.2.0
-// base. A new harness version needs a new entry here, on purpose.
-const CLAIMED = ["0.2.1-rc.1", "0.2.1-rc.2", "0.2.1-rc.3", "0.2.1-rc.4", "0.2.1-rc.5", "0.2.2-rc.2"];
+test("engines.dsh is the open 0.2.x range", () => {
+	assert.equal(manifest.engines?.dsh, DSH_RANGE);
+});
 
-test("every dsh peer names the versions the fork claims", () => {
-	const peers = manifest.peerDependencies ?? {};
-	for (const name of DSH_PEERS) {
-		const range = peers[name];
-		assert.ok(range, `${name} missing from peerDependencies`);
-		for (const version of CLAIMED) {
-			assert.ok(
-				range.includes(version),
-				`${name} range "${range}" does not name ${version}`
-			);
-		}
-		assert.ok(
-			!range.includes("^") && !range.includes("~"),
-			`${name} range "${range}" is open-ended; the fork pins exact prereleases`
-		);
+test("every dsh peer uses the same range, not an exact-prerelease allowlist", () => {
+	for (const [name, range] of Object.entries(manifest.peerDependencies ?? {})) {
+		if (name !== "@deepseek-ai/dsh" && !name.startsWith("@deepseek-ai/dsh-")) continue;
+		assert.equal(range, DSH_RANGE, `${name} drifted from the harness contract`);
+	}
+});
+
+test("runtime imports are declared as peers", () => {
+	for (const name of ["@deepseek-ai/dsh-tools", "@deepseek-ai/schemastery"]) {
+		assert.ok(manifest.peerDependencies?.[name], `${name} missing from peerDependencies`);
 	}
 });
 
 test("the fork version moved past the upstream base", () => {
 	assert.equal(manifest.name, "@ducvu/dsh-tool-codegraph");
-	assert.equal(manifest.version, "1.0.8");
+	assert.equal(manifest.version, "1.0.9");
 });
 
 test("the shell call uses the 0.2.1 API", () => {
@@ -60,14 +55,8 @@ test("the shell call uses the 0.2.1 API", () => {
 	);
 });
 
-test("the README claims the same support the manifest does", () => {
+test("the README claims the same compatibility contract as the manifest", () => {
 	const readme = read("README.md");
-	assert.ok(
-		readme.includes(CLAIMED.at(-1)),
-		"README does not name the newest supported harness"
-	);
-	assert.ok(
-		readme.includes("execute()"),
-		"README does not tell a reader which shell API the code targets"
-	);
+	assert.ok(readme.includes(DSH_RANGE), "README does not name the engines.dsh range");
+	assert.ok(readme.includes("execute()"), "README does not tell a reader which shell API the code targets");
 });

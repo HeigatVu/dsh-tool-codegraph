@@ -11,8 +11,8 @@ the local `codegraph` CLI (https://github.com/colbymchenry/codegraph) through
 
 - The npm plugin pins `peerDependencies` to `@deepseek-ai/* ^0.1.1-rc.1`, which
   dsh skips at boot unless an exact-version exemption is granted. This fork
-  declares the dsh-automation-style peer lists by exact prerelease, through
-  `0.2.2-rc.2`, so no exemption is needed.
+  declares `engines.dsh` instead, open across every 0.2.x release and
+  prerelease, so a harness update needs no change here and no exemption.
 - Since dsh 0.2.1 the shell service exposes `resolve()` and `execute()` and no
   longer `run()`; this fork calls the current API, so a boot on a 0.2.0
   harness is not supported.
@@ -35,20 +35,24 @@ the local `codegraph` CLI (https://github.com/colbymchenry/codegraph) through
 effect after `systemctl --user restart deepseek-harness` — no `pnpm install`
 needed (the link is a live symlink).
 
-## Claiming a new dsh version
+## Compatibility
 
-A harness version that no peer range names makes dsh skip this bundle at boot.
-Claim the running version in one step:
+`engines.dsh` is the whole contract: when a plugin declares `engines.dsh`, dsh
+checks that range and ignores the plugin's `peerDependencies`
+(`evaluatePluginCompatibility` in `@deepseek-ai/dsh-app-boot`). Ranges are
+matched with `includePrerelease: true`, so `>=0.2.1-rc.1 <0.3.0-0` already
+covers every later 0.2.x rc and patch — installing a new 0.2.x harness needs no
+edit here, which is why other plugins never carry per-release peer edits.
 
-```sh
-node scripts/claim-dsh.mjs              # reads `dsh --version`
-node scripts/claim-dsh.mjs 0.2.3-rc.1   # or name it explicitly
-```
+Two things still need a reviewed change:
 
-The script appends the version to every dsh peer range, to the `CLAIMED` list
-in `tests/peers.test.mjs`, and to this README, bumps the patch version, and
-runs the peers test. It is idempotent. Restart the harness afterwards so the
-bundle is composed again.
+- A new harness **minor** (`0.3.0`) is semver-breaking: bump the range and
+  re-check `ctx.shell` plus the `codegraph_*` tool schema.
+- A shell API change (as `ctx.shell.run` → `execute` was in 0.2.1) breaks the
+  code at runtime; `tests/peers.test.mjs` guards that call.
+
+Restart the harness afterwards (`systemctl --user restart deepseek-harness`)
+so the bundle is composed again.
 
 ## Config (entry `tool-codegraph` in cordis.patch.yml)
 
