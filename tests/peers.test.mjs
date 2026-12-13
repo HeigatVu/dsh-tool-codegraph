@@ -17,11 +17,13 @@ const manifest = JSON.parse(read("package.json"));
 // judged by that range alone; its peerDependencies are ignored
 // (evaluatePluginCompatibility in @deepseek-ai/dsh-app-boot). dsh matches
 // ranges with includePrerelease: true, so this one range admits every 0.2.x
-// release and prerelease without a per-release edit. 0.3.0 is semver-breaking
-// for the plugin API and is excluded on purpose.
-const DSH_RANGE = ">=0.2.1-rc.1 <0.3.0-0";
+// release and prerelease without a per-release edit. The 0.3.x line kept the
+// 0.2.1 plugin API (defineTool, ctx.tools.register, ctx.systemPrompt.section,
+// ctx.shell.resolve/execute), so it is included; 0.4.0 is the next minor and is
+// excluded on purpose until re-checked.
+const DSH_RANGE = ">=0.2.1-rc.1 <0.4.0-0";
 
-test("engines.dsh is the open 0.2.x range", () => {
+test("engines.dsh is the open 0.2.x-0.3.x range", () => {
 	assert.equal(manifest.engines?.dsh, DSH_RANGE);
 });
 
@@ -40,7 +42,7 @@ test("runtime imports are declared as peers", () => {
 
 test("the fork version moved past the upstream base", () => {
 	assert.equal(manifest.name, "@ducvu/dsh-tool-codegraph");
-	assert.equal(manifest.version, "1.0.9");
+	assert.equal(manifest.version, "1.0.10");
 });
 
 test("the shell call uses the 0.2.1 API", () => {

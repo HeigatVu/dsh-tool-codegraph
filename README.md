@@ -11,8 +11,8 @@ the local `codegraph` CLI (https://github.com/colbymchenry/codegraph) through
 
 - The npm plugin pins `peerDependencies` to `@deepseek-ai/* ^0.1.1-rc.1`, which
   dsh skips at boot unless an exact-version exemption is granted. This fork
-  declares `engines.dsh` instead, open across every 0.2.x release and
-  prerelease, so a harness update needs no change here and no exemption.
+  declares `engines.dsh` instead, open across the 0.2.x and 0.3.x releases and
+  prereleases, so a harness patch update needs no change here and no exemption.
 - Since dsh 0.2.1 the shell service exposes `resolve()` and `execute()` and no
   longer `run()`; this fork calls the current API, so a boot on a 0.2.0
   harness is not supported.
@@ -40,13 +40,14 @@ needed (the link is a live symlink).
 `engines.dsh` is the whole contract: when a plugin declares `engines.dsh`, dsh
 checks that range and ignores the plugin's `peerDependencies`
 (`evaluatePluginCompatibility` in `@deepseek-ai/dsh-app-boot`). Ranges are
-matched with `includePrerelease: true`, so `>=0.2.1-rc.1 <0.3.0-0` already
-covers every later 0.2.x rc and patch — installing a new 0.2.x harness needs no
-edit here, which is why other plugins never carry per-release peer edits.
+matched with `includePrerelease: true`, so `>=0.2.1-rc.1 <0.4.0-0` already
+covers every later 0.2.x and 0.3.x rc and patch — installing a new harness patch
+needs no edit here, which is why other plugins never carry per-release peer
+edits.
 
 Two things still need a reviewed change:
 
-- A new harness **minor** (`0.3.0`) is semver-breaking: bump the range and
+- A new harness **minor** (`0.4.0`) may be semver-breaking: bump the range and
   re-check `ctx.shell` plus the `codegraph_*` tool schema.
 - A shell API change (as `ctx.shell.run` → `execute` was in 0.2.1) breaks the
   code at runtime; `tests/peers.test.mjs` guards that call.
